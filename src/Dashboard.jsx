@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
 import { BarChart, Bar, PieChart, Pie, Cell, Tooltip, ResponsiveContainer, XAxis, YAxis, CartesianGrid } from 'recharts';
-import { fmt, fmtK, pct, sumExp, sumInc, cashOnHand, CATS, CAT_COLOR, pillClass } from './store';
-import { MetricCard, Card, CardHeader, CatDot, Pill, Alert, EmptyState, Btn } from './components';
+import { fmt, fmtK, pct, sumExp, sumInc, cashOnHand, getCats, getCatColor, pillClass } from './store';
+import { MetricCard, Card, CardHeader, Pill, Alert, EmptyState, Btn } from './components';
 import './dashboard.css';
 
 export default function Dashboard({ state, onAddExpense, onAddIncome, onNavExpenses }) {
+  const cats = getCats(state.categories);
+  const catColor = getCatColor(state.categories);
+
   const paid = sumExp(state.expenses, null, 'Paid');
   const inc = sumInc(state.income);
   const tb = state.settings.totalBudget || 1;
@@ -15,17 +18,18 @@ export default function Dashboard({ state, onAddExpense, onAddIncome, onNavExpen
   const due = state.expenses.filter(e => e.status === 'Due');
 
   const catPieData = useMemo(() =>
-    CATS.map(c => ({ name: c, value: sumExp(state.expenses, c, 'Paid') })).filter(d => d.value > 0),
-    [state.expenses]
+    cats.map(c => ({ name: c, value: sumExp(state.expenses, c, 'Paid') })).filter(d => d.value > 0),
+    [state.expenses, state.categories]
   );
 
   const budgetBarData = useMemo(() =>
-    CATS.map(c => ({
-      name: c.slice(0,4),
+    cats.map(c => ({
+      name: c.length > 5 ? c.slice(0,4) : c,
+      full: c,
       budgeted: state.budget[c] || 0,
       spent: sumExp(state.expenses, c),
     })),
-    [state.expenses, state.budget]
+    [state.expenses, state.budget, state.categories]
   );
 
   const recent = useMemo(() =>
@@ -49,22 +53,10 @@ export default function Dashboard({ state, onAddExpense, onAddIncome, onNavExpen
         </div>
       </div>
 
-      {/* Alerts */}
-      {overdue.length > 0 && (
-        <Alert type="danger">
-          {overdue.length} overdue expense(s) — {fmt(overdue.reduce((s,e)=>s+e.amount,0))} total. Update status.
-        </Alert>
-      )}
-      {due.length > 0 && (
-        <Alert type="warn">
-          {due.length} expense(s) due — {fmt(due.reduce((s,e)=>s+e.amount,0))} owed. Mark as paid when settled.
-        </Alert>
-      )}
-      {pp > 80 && (
-        <Alert type="danger">Budget alert: {pp}% of total budget has been spent.</Alert>
-      )}
+      {overdue.length > 0 && <Alert type="danger">{overdue.length} overdue expense(s) — {fmt(overdue.reduce((s,e)=>s+e.amount,0))} total.</Alert>}
+      {due.length > 0 && <Alert type="warn">{due.length} expense(s) due — {fmt(due.reduce((s,e)=>s+e.amount,0))} owed.</Alert>}
+      {pp > 80 && <Alert type="danger">Budget alert: {pp}% of total budget spent.</Alert>}
 
-      {/* Metric cards */}
       <div className="metrics-grid">
         <MetricCard label="Total Budget" value={fmtK(tb)} sub={`${fmtK(tb-paid)} remaining`} color="navy" pct={pp} />
         <MetricCard label="Paid Expenses" value={fmtK(paid)} sub={`${pp}% of budget used`} color="red" pct={pp} />
@@ -72,7 +64,6 @@ export default function Dashboard({ state, onAddExpense, onAddIncome, onNavExpen
         <MetricCard label="Total Raised" value={fmtK(inc)} sub={`${state.income.length} receipts logged`} color="gold" pct={Math.min(100,pct(inc,tb))} />
       </div>
 
-      {/* Charts */}
       <div className="chart-grid">
         <Card>
           <div className="chart-card-inner">
@@ -80,7 +71,7 @@ export default function Dashboard({ state, onAddExpense, onAddIncome, onNavExpen
             <div className="chart-legend">
               {catPieData.map(d => (
                 <span key={d.name} className="legend-item">
-                  <span className="legend-dot" style={{ background: CAT_COLOR[d.name] }} />
+                  <span className="legend-dot" style={{ background: catColor[d.name] || '#888' }} />
                   {d.name} {fmtK(d.value)}
                 </span>
               ))}
@@ -89,7 +80,7 @@ export default function Dashboard({ state, onAddExpense, onAddIncome, onNavExpen
               <ResponsiveContainer width="100%" height={180}>
                 <PieChart>
                   <Pie data={catPieData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} dataKey="value" paddingAngle={2}>
-                    {catPieData.map((d,i) => <Cell key={i} fill={CAT_COLOR[d.name]} stroke="#fff" strokeWidth={2} />)}
+                    {catPieData.map((d,i) => <Cell key={i} fill={catColor[d.name] || '#888'} stroke="#fff" strokeWidth={2} />)}
                   </Pie>
                   <Tooltip formatter={(v) => fmt(v)} />
                 </PieChart>
@@ -110,10 +101,10 @@ export default function Dashboard({ state, onAddExpense, onAddIncome, onNavExpen
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0ede8" vertical={false} />
                 <XAxis dataKey="name" tick={{fontSize:10, fill:'var(--text3)'}} axisLine={false} tickLine={false} />
                 <YAxis tick={{fontSize:10, fill:'var(--text3)'}} axisLine={false} tickLine={false} tickFormatter={v=>'$'+Math.round(v/1000)+'k'} />
-                <Tooltip formatter={(v,n) => [fmt(v), n==='budgeted'?'Budgeted':'Spent']} />
+                <Tooltip formatter={(v,n) => [fmt(v), n==='budgeted'?'Budgeted':'Spent']} labelFormatter={(_,payload)=>payload?.[0]?.payload?.full||''} />
                 <Bar dataKey="budgeted" fill="#cdd8e8" radius={[2,2,0,0]} />
                 <Bar dataKey="spent" radius={[2,2,0,0]}>
-                  {budgetBarData.map((d,i) => <Cell key={i} fill={CAT_COLOR[CATS[i]]} />)}
+                  {budgetBarData.map((d,i) => <Cell key={i} fill={catColor[d.full] || '#888'} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -121,15 +112,11 @@ export default function Dashboard({ state, onAddExpense, onAddIncome, onNavExpen
         </Card>
       </div>
 
-      {/* Recent transactions */}
       <Card>
-        <CardHeader
-          title="Recent transactions"
-          action={<Btn variant="secondary" size="sm" onClick={onNavExpenses}>View all →</Btn>}
-        />
+        <CardHeader title="Recent transactions" action={<Btn variant="secondary" size="sm" onClick={onNavExpenses}>View all →</Btn>} />
         {recent.length ? recent.map(e => (
           <div key={e.id} className="recent-row">
-            <div className="recent-icon" style={{ background: CAT_COLOR[e.cat]+'18', color: CAT_COLOR[e.cat] }}>
+            <div className="recent-icon" style={{ background: (catColor[e.cat]||'#888')+'18', color: catColor[e.cat]||'#888' }}>
               {e.cat.slice(0,3).toUpperCase()}
             </div>
             <div className="recent-info">

@@ -1,4 +1,13 @@
-// Central state — use localStorage for persistence
+const DEFAULT_CATS = [
+  { name: 'Personnel',   color: '#0d1b2a' },
+  { name: 'Field',       color: '#c0392b' },
+  { name: 'Mail',        color: '#2980b9' },
+  { name: 'Digital',     color: '#7d3c98' },
+  { name: 'Fundraising', color: '#d4a017' },
+  { name: 'Compliance',  color: '#27ae60' },
+  { name: 'Admin',       color: '#717d7e' },
+];
+
 const DEFAULT_STATE = {
   settings: {
     name: 'Paulino for State Representative',
@@ -8,6 +17,7 @@ const DEFAULT_STATE = {
     totalBudget: 54500,
     openingBalance: 0,
   },
+  categories: DEFAULT_CATS,
   budget: {
     Personnel: 28000, Field: 6200, Mail: 15000,
     Digital: 3400, Fundraising: 1300, Compliance: 850, Admin: 2300,
@@ -43,7 +53,12 @@ const STORAGE_KEY = 'campaign_budget_v1';
 export function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // migrate: add categories if missing
+      if (!parsed.categories) parsed.categories = DEFAULT_CATS;
+      return parsed;
+    }
   } catch {}
   return DEFAULT_STATE;
 }
@@ -52,16 +67,16 @@ export function saveState(state) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
 }
 
-export const CATS = ['Personnel','Field','Mail','Digital','Fundraising','Compliance','Admin'];
+// derive CATS and CAT_COLOR dynamically from state.categories
+export const getCats = (categories) => categories.map(c => c.name);
+export const getCatColor = (categories) => Object.fromEntries(categories.map(c => [c.name, c.color]));
 
-export const CAT_COLOR = {
-  Personnel:'#0d1b2a', Field:'#c0392b', Mail:'#2980b9',
-  Digital:'#7d3c98', Fundraising:'#d4a017', Compliance:'#27ae60', Admin:'#717d7e',
-};
+// Keep these as fallback constants for components that haven't been updated yet
+export const CATS = DEFAULT_CATS.map(c => c.name);
+export const CAT_COLOR = Object.fromEntries(DEFAULT_CATS.map(c => [c.name, c.color]));
 
 export const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-// ── helpers ──────────────────────────────────────────────────
 export const fmt = v => '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
 export const fmtK = v => v >= 1000 ? '$' + (Math.round(v/100)/10) + 'k' : fmt(v);
 export const pct = (a,b) => b ? Math.min(100, Math.round(a/b*100)) : 0;
@@ -79,3 +94,9 @@ export const cashOnHand = (state) =>
 export const pillClass = s => ({
   Paid:'paid', Due:'due', Overdue:'overdue', Planned:'planned'
 }[s] || 'planned');
+
+export const PRESET_COLORS = [
+  '#0d1b2a','#c0392b','#2980b9','#7d3c98','#d4a017',
+  '#27ae60','#717d7e','#e67e22','#16a085','#8e44ad',
+  '#2c3e50','#c0392b','#1abc9c','#f39c12','#d35400',
+];

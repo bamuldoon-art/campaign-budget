@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CATS, today } from './store';
+import { getCats, today } from './store';
 import { Btn, FieldLabel } from './components';
 import './modal.css';
 
@@ -54,7 +54,7 @@ function Select({ value, onChange, options }) {
 function SplitRow({ split, onChange, onRemove }) {
   return (
     <div className="split-row">
-      <Select value={split.cat} onChange={v => onChange({ ...split, cat: v })} options={CATS} />
+      <Select value={split.cat} onChange={v => onChange({ ...split, cat: v })} options={getCats(categories)} />
       <Input type="number" value={split.pct} onChange={v => onChange({ ...split, pct: v })} placeholder="%" min="0" max="100" />
       <button className="split-remove" onClick={onRemove}>×</button>
     </div>
@@ -62,7 +62,7 @@ function SplitRow({ split, onChange, onRemove }) {
 }
 
 // ── EXPENSE MODAL ────────────────────────────────────────────
-export function ExpenseModal({ expense, onSave, onClose }) {
+export function ExpenseModal({ expense, onSave, onClose, categories }) {
   const isEdit = !!expense;
   const [form, setForm] = useState(expense || {
     date: today(), amount: '', vendor: '', desc: '',
@@ -103,7 +103,7 @@ export function ExpenseModal({ expense, onSave, onClose }) {
       </FormRow>
       <FormRow cols={2}>
         <Field label="Category *">
-          <Select value={form.cat} onChange={v=>set('cat',v)} options={CATS} />
+          <Select value={form.cat} onChange={v=>set('cat',v)} options={getCats(categories)} />
         </Field>
         <Field label="Status *">
           <Select value={form.status} onChange={v=>set('status',v)} options={['Planned','Due','Paid','Overdue']} />
@@ -178,7 +178,7 @@ export function IncomeModal({ onSave, onClose }) {
 }
 
 // ── BUDGET MODAL ─────────────────────────────────────────────
-export function BudgetModal({ budget, totalBudget, onSave, onClose }) {
+export function BudgetModal({ budget, totalBudget, onSave, onClose, categories }) {
   const [alloc, setAlloc] = useState({ ...budget });
   const set = (cat, v) => setAlloc(a => ({ ...a, [cat]: parseFloat(v)||0 }));
   const total = Object.values(alloc).reduce((s,v) => s+v, 0);
@@ -196,10 +196,10 @@ export function BudgetModal({ budget, totalBudget, onSave, onClose }) {
       <div className="budget-modal-total">
         Total campaign budget: <strong>${totalBudget.toLocaleString()}</strong>
       </div>
-      {CATS.map(cat => (
+      {(categories||[]).map(cat => (
         <div className="budget-modal-row" key={cat}>
           <div className="budget-modal-label">
-            <span className="cat-dot" style={{ background: require('./store').CAT_COLOR[cat] }} />
+            <span className="cat-dot" style={{ background: (categories||[]).find(c=>c.name===cat)?.color || '#888' }} />
             {cat}
           </div>
           <input

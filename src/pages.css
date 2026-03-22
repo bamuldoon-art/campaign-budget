@@ -80,3 +80,51 @@
   -webkit-appearance: none; appearance: none;
 }
 .form-input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 2px rgba(13,27,42,.08); }
+
+/* Category management in settings */
+.cat-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.cat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; border: 1px solid var(--border); border-radius: 3px;
+  background: var(--white); gap: 12px; transition: background .1s;
+}
+.cat-row:hover { background: var(--surface); }
+.cat-row.editing { background: var(--surface2); border-color: var(--navy); }
+.cat-row-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.cat-row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.cat-reorder { display: flex; flex-direction: column; gap: 1px; }
+.reorder-btn {
+  background: none; border: none; cursor: pointer; font-size: 9px; color: var(--text3);
+  line-height: 1; padding: 1px 3px;
+}
+.reorder-btn:hover:not(:disabled) { color: var(--text); }
+.reorder-btn:disabled { opacity: .25; cursor: not-allowed; }
+.cat-color-swatch {
+  width: 20px; height: 20px; border-radius: 3px; flex-shrink: 0;
+  cursor: pointer; border: 2px solid rgba(0,0,0,.1);
+}
+.cat-name {
+  font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;
+}
+.cat-name:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 2px; }
+.cat-name-input { flex: 1; font-size: 13px; font-weight: 500; }
+
+.color-picker-row {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-right: 8px;
+}
+.color-picker-mini { display: flex; align-items: center; gap: 4px; }
+.color-swatch {
+  width: 18px; height: 18px; border-radius: 3px; border: 2px solid transparent; cursor: pointer;
+  transition: transform .1s;
+}
+.color-swatch:hover { transform: scale(1.2); }
+.color-swatch.selected { border-color: var(--navy); transform: scale(1.15); }
+.color-custom-input {
+  width: 26px; height: 22px; border: 1px solid var(--border); border-radius: 3px;
+  padding: 1px; cursor: pointer; background: none;
+}
+
+.cat-add-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px dashed var(--border); border-radius: 3px; background: var(--surface);
+}

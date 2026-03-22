@@ -1,22 +1,29 @@
 import { useState, useEffect } from 'react';
-import { loadState, saveState, fmt, fmtK, pct, sumExp, sumInc, cashOnHand } from './store';
+import { loadState, saveState, fmt, pct, sumExp, sumInc, cashOnHand } from './store';
 import Dashboard from './Dashboard';
 import { BudgetLines, ExpenseLog, IncomePage, CashFlow, OCPFPage, Settings } from './Pages';
 import { ExpenseModal, IncomeModal, BudgetModal } from './Modals';
+import PTG from './PTG';
+import WinNumber from './WinNumber';
+import PrecinctMap from './PrecinctMap';
 import './App.css';
 
 const NAV = [
   { section: 'Overview' },
-  { id:'dashboard', label:'Dashboard', icon:'◈' },
-  { id:'budget', label:'Budget Lines', icon:'▤' },
-  { id:'cashflow', label:'Cash Flow', icon:'⇅' },
+  { id:'dashboard',   label:'Dashboard',          icon:'◈' },
+  { id:'budget',      label:'Budget Lines',        icon:'▤' },
+  { id:'cashflow',    label:'Cash Flow',           icon:'⇅' },
+  { section: 'Field' },
+  { id:'ptg',         label:'Progress to Goal',   icon:'◎' },
+  { id:'winnumber',   label:'Win Number',          icon:'✦' },
+  { id:'precincts',   label:'Precinct Data',       icon:'⊞' },
   { section: 'Transactions' },
-  { id:'expenses', label:'Expenses', icon:'↑', badge:'expenses' },
-  { id:'income', label:'Income / Receipts', icon:'↓', badge:'income' },
+  { id:'expenses',    label:'Expenses',            icon:'↑', badge:'expenses' },
+  { id:'income',      label:'Income / Receipts',  icon:'↓', badge:'income' },
   { section: 'Compliance' },
-  { id:'ocpf', label:'OCPF Reconcile', icon:'⊞' },
+  { id:'ocpf',        label:'OCPF Reconcile',      icon:'⊠' },
   { section: 'Admin' },
-  { id:'settings', label:'Settings', icon:'◎' },
+  { id:'settings',    label:'Settings',            icon:'◇' },
 ];
 
 export default function App() {
@@ -64,7 +71,14 @@ export default function App() {
   };
 
   const saveBudget = (alloc) => { setState(s => ({ ...s, budget: alloc })); setModal(null); };
+
   const saveSettings = (settings) => { setState(s => ({ ...s, settings })); };
+
+  const saveCategories = (categories) => {
+    const newBudget = { ...state.budget };
+    categories.forEach(c => { if (!(c.name in newBudget)) newBudget[c.name] = 0; });
+    setState(s => ({ ...s, categories, budget: newBudget }));
+  };
 
   const importOCPFRow = (row) => {
     setState(s => ({
@@ -127,19 +141,22 @@ export default function App() {
         </nav>
 
         <main className="content">
-          {page === 'dashboard' && <Dashboard state={state} onAddExpense={openAddExpense} onAddIncome={() => setModal('income')} onNavExpenses={() => setPage('expenses')} />}
-          {page === 'budget' && <BudgetLines state={state} onEdit={() => setModal('budget')} />}
-          {page === 'cashflow' && <CashFlow state={state} />}
-          {page === 'expenses' && <ExpenseLog state={state} onAdd={openAddExpense} onEdit={openEditExpense} onDelete={deleteExpense} />}
-          {page === 'income' && <IncomePage state={state} onAdd={() => setModal('income')} onDelete={deleteIncome} />}
-          {page === 'ocpf' && <OCPFPage state={state} onImport={importOCPFRow} />}
-          {page === 'settings' && <Settings state={state} onSave={saveSettings} />}
+          {page === 'dashboard'  && <Dashboard state={state} onAddExpense={openAddExpense} onAddIncome={() => setModal('income')} onNavExpenses={() => setPage('expenses')} />}
+          {page === 'budget'     && <BudgetLines state={state} onEdit={() => setModal('budget')} />}
+          {page === 'cashflow'   && <CashFlow state={state} />}
+          {page === 'ptg'        && <PTG />}
+          {page === 'winnumber'  && <WinNumber />}
+          {page === 'precincts'  && <PrecinctMap />}
+          {page === 'expenses'   && <ExpenseLog state={state} onAdd={openAddExpense} onEdit={openEditExpense} onDelete={deleteExpense} />}
+          {page === 'income'     && <IncomePage state={state} onAdd={() => setModal('income')} onDelete={deleteIncome} />}
+          {page === 'ocpf'       && <OCPFPage state={state} onImport={importOCPFRow} />}
+          {page === 'settings'   && <Settings state={state} onSave={saveSettings} onSaveCategories={saveCategories} />}
         </main>
       </div>
 
-      {modal === 'expense' && <ExpenseModal expense={editingExpense} onSave={addExpense} onClose={() => { setModal(null); setEditingExpense(null); }} />}
-      {modal === 'income' && <IncomeModal onSave={addIncome} onClose={() => setModal(null)} />}
-      {modal === 'budget' && <BudgetModal budget={state.budget} totalBudget={state.settings.totalBudget} onSave={saveBudget} onClose={() => setModal(null)} />}
+      {modal === 'expense' && <ExpenseModal expense={editingExpense} onSave={addExpense} onClose={() => { setModal(null); setEditingExpense(null); }} categories={state.categories} />}
+      {modal === 'income'  && <IncomeModal onSave={addIncome} onClose={() => setModal(null)} />}
+      {modal === 'budget'  && <BudgetModal budget={state.budget} totalBudget={state.settings.totalBudget} onSave={saveBudget} onClose={() => setModal(null)} categories={state.categories} />}
     </div>
   );
 }

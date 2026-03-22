@@ -1,0 +1,35 @@
+.ptg-goals-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+.ptg-goal-card { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 16px; position: relative; overflow: hidden; }
+.ptg-goal-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.ptg-goal-label { font-family: var(--mono); font-size: 10px; letter-spacing:.08em; color: var(--text3); text-transform: uppercase; margin-bottom: 8px; }
+.ptg-goal-nums { display: flex; align-items: baseline; gap: 2px; }
+.ptg-goal-actual { font-family: var(--mono); font-size: 22px; font-weight: 500; line-height: 1; }
+.ptg-goal-of { font-family: var(--mono); font-size: 13px; color: var(--text3); }
+
+.ptg-phase-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.ptg-phase-chip { display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--white); border: 1px solid var(--border); border-radius: 3px; font-size: 12px; }
+
+.ptg-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+.ptg-table th { font-family: var(--mono); font-size: 10px; letter-spacing:.05em; color: var(--text3); text-transform: uppercase; padding: 9px 10px; text-align: left; background: var(--surface); border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: bottom; }
+.ptg-table td { padding: 5px 6px; border-bottom: 1px solid var(--surface2); vertical-align: middle; }
+.ptg-table .ptg-totals-row td { border-top: 2px solid var(--navy); border-bottom: none; background: var(--surface); padding: 10px 6px; }
+.ptg-row-even td { background: var(--surface); }
+.ptg-current-week td { background: #fef9ec !important; }
+.ptg-th-sm { width: 44px; }
+.ptg-th-goal { width: 90px; }
+.ptg-th-pct { width: 44px; }
+.ptg-th-notes { min-width: 140px; }
+.ptg-wkly-goal { font-size: 9px; font-weight: 400; color: var(--text3); margin-top: 2px; letter-spacing: 0; text-transform: none; }
+.ptg-td-week { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text2); text-align: center; }
+.ptg-td-dates { font-family: var(--mono); font-size: 11px; color: var(--text3); white-space: nowrap; }
+.ptg-td-total { font-family: var(--mono); font-size: 13px; font-weight: 500; padding: 10px 6px !important; }
+.ptg-phase-pill { font-size: 10px; font-family: var(--mono); padding: 2px 6px; border: 1px solid; border-radius: 2px; white-space: nowrap; }
+.ptg-now-badge { display: block; font-size: 8px; font-family: var(--mono); background: var(--gold); color: white; border-radius: 2px; padding: 0 3px; text-align: center; margin-top: 2px; letter-spacing: .05em; }
+.ptg-input { width: 70px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 3px; font-family: var(--mono); font-size: 12px; text-align: right; color: var(--text); background: var(--white); -webkit-appearance: none; }
+.ptg-input:focus { outline: none; border-color: var(--navy); }
+.ptg-notes-input { width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 3px; font-size: 12px; color: var(--text); background: var(--white); }
+.ptg-notes-input:focus { outline: none; border-color: var(--navy); }
+.ptg-pct-cell { text-align: center; }
+.ptg-pct { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+.ptg-pct.close { color: var(--gold); font-weight: 500; }
+.ptg-pct.hit { color: var(--green2); font-weight: 500; }
