@@ -93,9 +93,10 @@ export default function PrecinctMap() {
   // District totals from current data
   const totReg = precincts.reduce((s,p)=>s+p.total_voters,0);
   const totDPV = precincts.reduce((s,p)=>s+p.dem_primary_voters,0);
-  const totS1 = precincts.reduce((s,p)=>s+p.support_1,0);
-  const totS2 = precincts.reduce((s,p)=>s+p.support_2,0);
-  const totHisp = precincts.reduce((s,p)=>s+p.hisp_likely,0);
+  const totS1 = precincts.reduce((s,p)=>s+p.van_1,0);
+  const totS2 = precincts.reduce((s,p)=>s+p.van_2,0);
+  const totHisp = precincts.reduce((s,p)=>s+p.hisp_total,0);
+  const totWhite = precincts.reduce((s,p)=>s+p.white_total,0);
 
   const handleFile = e => {
     const file = e.target.files?.[0];
@@ -141,14 +142,14 @@ export default function PrecinctMap() {
           <div className="pm-stat-sub">{Math.round(totDPV/totReg*100)}% of registered</div>
         </div>
         <div className="pm-stat">
-          <div className="pm-stat-label">VAN scores 1+2 (favorable)</div>
+          <div className="pm-stat-label">VAN scores 1+2 — all voters</div>
           <div className="pm-stat-val" style={{color:'var(--green2)'}}>{(totS1+totS2).toLocaleString()}</div>
           <div className="pm-stat-sub">{Math.round((totS1+totS2)/totReg*100)}% of all voters</div>
         </div>
         <div className="pm-stat">
-          <div className="pm-stat-label">Likely Hispanic</div>
+          <div className="pm-stat-label">Likely Hispanic (all bands)</div>
           <div className="pm-stat-val">{totHisp.toLocaleString()}</div>
-          <div className="pm-stat-sub">{Math.round(totHisp/totReg*100)}% of district</div>
+          <div className="pm-stat-sub">{Math.round(totHisp/totReg*100)}% of district · all 4 bands</div>
         </div>
         <div className="pm-stat">
           <div className="pm-stat-label">Avg Dem primary turnout</div>
@@ -176,10 +177,10 @@ export default function PrecinctMap() {
                   <th onClick={()=>toggleSort('total_voters')} style={{cursor:'pointer',textAlign:'right'}}>Reg. Voters {sortArrow('total_voters')}</th>
                   <th onClick={()=>toggleSort('dem_primary_voters')} style={{cursor:'pointer',textAlign:'right'}}>Dem Primary Voters {sortArrow('dem_primary_voters')}</th>
                   <th onClick={()=>toggleSort('dem_primary_turnout_pct')} style={{cursor:'pointer',textAlign:'right'}}>Turnout % {sortArrow('dem_primary_turnout_pct')}</th>
-                  <th onClick={()=>toggleSort('hisp_pct')} style={{cursor:'pointer',textAlign:'right'}}>Hisp % {sortArrow('hisp_pct')}</th>
-                  <th onClick={()=>toggleSort('white_pct')} style={{cursor:'pointer',textAlign:'right'}}>White % {sortArrow('white_pct')}</th>
+                  <th onClick={()=>toggleSort('hisp_pct')} style={{cursor:'pointer',textAlign:'right'}}>Hisp % (all bands) {sortArrow('hisp_pct')}</th>
+                  <th onClick={()=>toggleSort('white_pct')} style={{cursor:'pointer',textAlign:'right'}}>White % (all bands) {sortArrow('white_pct')}</th>
                   <th onClick={()=>toggleSort('dem_pct')} style={{cursor:'pointer',textAlign:'right'}}>Dem % {sortArrow('dem_pct')}</th>
-                  <th onClick={()=>toggleSort('support_favorable_pct')} style={{cursor:'pointer',textAlign:'right'}}>VAN Fav % {sortArrow('support_favorable_pct')}</th>
+                  <th onClick={()=>toggleSort('van_fav_pct')} style={{cursor:'pointer',textAlign:'right'}}>VAN 1+2 % {sortArrow('van_fav_pct')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -193,7 +194,7 @@ export default function PrecinctMap() {
                     <td style={{textAlign:'right'}}><Swatch pct={p.hisp_pct} hi="2980b9" /></td>
                     <td style={{textAlign:'right'}}><Swatch pct={p.white_pct} hi="717d7e" /></td>
                     <td style={{textAlign:'right'}}><Swatch pct={p.dem_pct} hi="0d1b2a" /></td>
-                    <td style={{textAlign:'right'}}><Swatch pct={p.support_favorable_pct} hi="27ae60" /></td>
+                    <td style={{textAlign:'right'}}><Swatch pct={p.van_fav_pct} hi="27ae60" /></td>
                   </tr>
                 ))}
               </tbody>
@@ -206,32 +207,32 @@ export default function PrecinctMap() {
       {tab==='support' && (
         <>
           <Alert type="info">
-            VAN support scores 1–5 for <strong>all registered voters</strong>. Score 1 = Strong support, 5 = Strongly against. "Unknown" means no score on file — these are canvass and phone bank targets.
+            VAN canvasser support scores (1–5) for <strong>all registered voters</strong>. Score 1 = Strong support, 5 = Strongly against. "Unknown" means no score on file — these are canvass and phone bank targets.
           </Alert>
           <div className="pm-cards-grid">
             {filtered.map(p => {
-              const scored = p.support_1+p.support_2+p.support_3+p.support_4+p.support_5;
-              const favorable = p.support_1+p.support_2;
+              const scored = p.van_1+p.van_2+p.van_3+p.van_4+p.van_5;
+              const favorable = p.van_1+p.van_2;
               return (
                 <div key={p.precinct} className="pm-card">
                   <div className="pm-card-header" style={{borderLeftColor:GEO_COLOR[p.geo]}}>
                     <div>
                       <div className="pm-card-name">{p.precinct}</div>
-                      <div style={{fontSize:11,color:'var(--text3)',fontFamily:'var(--mono)',marginTop:2}}>{p.total_voters.toLocaleString()} voters · {p.support_unknown.toLocaleString()} unscored</div>
+                      <div style={{fontSize:11,color:'var(--text3)',fontFamily:'var(--mono)',marginTop:2}}>{p.total_voters.toLocaleString()} voters · {p.van_unknown.toLocaleString()} unscored</div>
                     </div>
                     <div style={{textAlign:'right'}}>
-                      <div style={{fontFamily:'var(--mono)',fontSize:20,fontWeight:500,color:'var(--green2)'}}>{p.support_favorable_pct}%</div>
-                      <div style={{fontSize:10,color:'var(--text3)',fontFamily:'var(--mono)'}}>favorable</div>
+                      <div style={{fontFamily:'var(--mono)',fontSize:20,fontWeight:500,color:'var(--green2)'}}>{p.van_fav_pct}%</div>
+                      <div style={{fontSize:10,color:'var(--text3)',fontFamily:'var(--mono)'}}>VAN score 1+2</div>
                     </div>
                   </div>
                   <div style={{padding:'10px 14px'}}>
                     {/* Score bars */}
                     {[
-                      {label:'1 — Strong support', val:p.support_1, color:'#27ae60'},
-                      {label:'2 — Lean support',   val:p.support_2, color:'#82c89e'},
-                      {label:'3 — Undecided',      val:p.support_3, color:'#d4a017'},
-                      {label:'4 — Lean away',      val:p.support_4, color:'#e07b50'},
-                      {label:'5 — Away',            val:p.support_5, color:'#c0392b'},
+                      {label:'1 — Strong support', val:p.van_1, color:'#27ae60'},
+                      {label:'2 — Lean support',   val:p.van_2, color:'#82c89e'},
+                      {label:'3 — Undecided',      val:p.van_3, color:'#d4a017'},
+                      {label:'4 — Lean away',      val:p.van_4, color:'#e07b50'},
+                      {label:'5 — Away',            val:p.van_5, color:'#c0392b'},
                     ].map(s => (
                       <div key={s.label} className="pm-score-row">
                         <span className="pm-score-label">{s.label}</span>
@@ -242,7 +243,7 @@ export default function PrecinctMap() {
                       </div>
                     ))}
                     <div className="pm-card-footer-note">
-                      Dem primary voters favorable: <strong style={{color:'var(--green2)'}}>{p.dp_support_favorable_pct}%</strong>
+                      Dem primary VAN 1+2: <strong style={{color:'var(--green2)'}}>{p.dp_van_fav_pct}%</strong>
                     </div>
                   </div>
                 </div>
@@ -253,14 +254,14 @@ export default function PrecinctMap() {
           <Card style={{marginTop:16}}>
             <div style={{padding:'16px 20px'}}>
               <div className="chart-title" style={{fontFamily:'var(--mono)',fontSize:11,letterSpacing:'.06em',textTransform:'uppercase',color:'var(--text3)',marginBottom:12}}>
-                VAN favorable (1+2) by precinct — all voters vs. dem primary voters
+                VAN support score 1+2 % by precinct — all voters vs. dem primary voters only
               </div>
               <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={filtered.map(p=>({name:p.precinct.replace('Lawrence ','').replace('Methuen ','M'), all:p.support_favorable_pct, dp:p.dp_support_favorable_pct, geo:p.geo}))} margin={{top:0,right:10,bottom:0,left:-15}}>
+                <BarChart data={filtered.map(p=>({name:p.precinct.replace('Lawrence ','').replace('Methuen ','M'), all:p.van_fav_pct, dp:p.dp_van_fav_pct, geo:p.geo}))} margin={{top:0,right:10,bottom:0,left:-15}}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0ede8" vertical={false}/>
                   <XAxis dataKey="name" tick={{fontSize:9,fill:'var(--text3)'}} axisLine={false} tickLine={false}/>
                   <YAxis tick={{fontSize:9,fill:'var(--text3)'}} axisLine={false} tickLine={false} tickFormatter={v=>v+'%'}/>
-                  <Tooltip formatter={(v,n)=>[v+'%', n==='all'?'All voters favorable':'Dem primary favorable']}/>
+                  <Tooltip formatter={(v,n)=>[v+'%', n==='all'?'All voters VAN 1+2 %':'Dem primary voters VAN 1+2 %']}/>
                   <Bar dataKey="all" fill="#cdd8e8" radius={[2,2,0,0]} name="All voters">
                     {filtered.map((p,i)=><Cell key={i} fill={GEO_COLOR[p.geo]+'55'}/>)}
                   </Bar>
@@ -346,18 +347,29 @@ export default function PrecinctMap() {
                   <span className="pm-geo-badge" style={{color:GEO_COLOR[p.geo],background:GEO_COLOR[p.geo]+'18'}}>{p.geo}</span>
                 </div>
                 <div style={{padding:'10px 14px'}}>
-                  {/* Ethnicity */}
-                  <div className="pm-demo-section-title">Likely ethnicity (all voters)</div>
+                  {/* Ethnicity - all 4 races, all 4 confidence bands */}
+                  <div className="pm-demo-section-title">Likely ethnicity — all voters (all 4 confidence bands)</div>
                   {[
-                    {label:'Hispanic',val:p.hisp_likely,pct:p.hisp_pct,color:'#2980b9'},
-                    {label:'White',   val:p.white_likely,pct:p.white_pct,color:'#717d7e'},
+                    {label:'Hispanic', total:p.hisp_total, high:p.hisp_high, med:p.hisp_med, low:p.hisp_low, vlow:p.hisp_vlow, pct:p.hisp_pct, color:'#2980b9'},
+                    {label:'White',    total:p.white_total, high:p.white_high, med:p.white_med, low:p.white_low, vlow:p.white_vlow, pct:p.white_pct, color:'#717d7e'},
+                    {label:'Black',    total:p.black_total, high:p.black_high, med:p.black_med, low:p.black_low, vlow:p.black_vlow, pct:p.black_pct, color:'#c0392b'},
+                    {label:'Asian',    total:p.asian_total, high:null, med:null, low:null, vlow:null, pct:p.asian_pct, color:'#27ae60'},
                   ].map(e=>(
-                    <div key={e.label} className="pm-score-row">
-                      <span className="pm-score-label">{e.label}</span>
-                      <div className="pm-score-track">
-                        <div className="pm-score-fill" style={{width:`${e.pct}%`,background:e.color}}/>
+                    <div key={e.label} style={{marginBottom:8}}>
+                      <div className="pm-score-row">
+                        <span className="pm-score-label" style={{fontWeight:500}}>{e.label}</span>
+                        <div className="pm-score-track">
+                          <div className="pm-score-fill" style={{width:`${e.pct}%`,background:e.color}}/>
+                        </div>
+                        <span className="pm-score-num" style={{fontWeight:500}}>{e.pct}% ({e.total.toLocaleString()})</span>
                       </div>
-                      <span className="pm-score-num">{e.pct}% ({e.val.toLocaleString()})</span>
+                      {e.high !== null && (
+                        <div style={{display:'flex',gap:6,paddingLeft:8,marginTop:2}}>
+                          {[['High',e.high],['Med',e.med],['Low',e.low],['V.Low',e.vlow]].map(([band,val])=>(
+                            <span key={band} style={{fontFamily:'var(--mono)',fontSize:9,color:'var(--text3)',background:'var(--surface2)',padding:'1px 5px',borderRadius:2}}>{band}: {val}</span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ))}
                   {/* Age */}
@@ -389,16 +401,18 @@ export default function PrecinctMap() {
           <Card style={{marginTop:16}}>
             <div style={{padding:'16px 20px'}}>
               <div className="chart-title" style={{fontFamily:'var(--mono)',fontSize:11,letterSpacing:'.06em',textTransform:'uppercase',color:'var(--text3)',marginBottom:12}}>
-                Hispanic vs. White likely % by precinct
+                Ethnicity by precinct — Hispanic / White / Black / Asian (all 4 confidence bands)
               </div>
               <ResponsiveContainer width="100%" height={210}>
-                <BarChart data={filtered.map(p=>({name:p.precinct.replace('Lawrence ','').replace('Methuen ','M'),hisp:p.hisp_pct,white:p.white_pct,geo:p.geo}))} margin={{top:0,right:10,bottom:0,left:-15}}>
+                <BarChart data={filtered.map(p=>({name:p.precinct.replace('Lawrence ','').replace('Methuen ','M'),hisp:p.hisp_pct,white:p.white_pct,black:p.black_pct,asian:p.asian_pct,geo:p.geo}))} margin={{top:0,right:10,bottom:0,left:-15}}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0ede8" vertical={false}/>
                   <XAxis dataKey="name" tick={{fontSize:9,fill:'var(--text3)'}} axisLine={false} tickLine={false}/>
                   <YAxis tick={{fontSize:9,fill:'var(--text3)'}} axisLine={false} tickLine={false} tickFormatter={v=>v+'%'}/>
                   <Tooltip formatter={(v,n)=>[v+'%',n==='hisp'?'Likely Hispanic':'Likely White']}/>
                   <Bar dataKey="hisp" fill="#2980b9" radius={[2,2,0,0]} name="Likely Hispanic"/>
                   <Bar dataKey="white" fill="#aab4be" radius={[2,2,0,0]} name="Likely White"/>
+                  <Bar dataKey="black" fill="#c0392b" radius={[2,2,0,0]} name="Likely Black"/>
+                  <Bar dataKey="asian" fill="#27ae60" radius={[2,2,0,0]} name="Likely Asian"/>
                 </BarChart>
               </ResponsiveContainer>
             </div>
