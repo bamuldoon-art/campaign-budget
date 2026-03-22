@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { fmt, fmtK, pct, sumExp, sumInc, cashOnHand, MONTHS_FULL, getCats, getCatColor, PRESET_COLORS } from './store';
 import { Card, CardHeader, CatDot, Pill, Alert, EmptyState, Btn, ProgressBar, FieldLabel, Tag } from './components';
+import BudgetByMonth from './BudgetByMonth';
 import './pages.css';
 
 // ── BUDGET LINES ─────────────────────────────────────────────
 export function BudgetLines({ state, onEdit }) {
   const cats = getCats(state.categories);
   const catColor = getCatColor(state.categories);
+  const [budgetTab, setBudgetTab] = useState('lines');
   return (
     <div className="page-content">
       <div className="page-header">
@@ -14,8 +16,17 @@ export function BudgetLines({ state, onEdit }) {
           <h1 className="page-title">Budget <em>Lines</em></h1>
           <div className="page-sub">Allocated vs. spent per category</div>
         </div>
-        <Btn variant="secondary" onClick={onEdit}>Edit Allocations</Btn>
+        <div style={{display:'flex',gap:8,alignItems:'center'}}>
+          <div className="wn-tabs">
+            {[['lines','By Category'],['monthly','By Month']].map(([id,label])=>(
+              <button key={id} className={`wn-tab ${budgetTab===id?'active':''}`} onClick={()=>setBudgetTab(id)}>{label}</button>
+            ))}
+          </div>
+          {budgetTab==='lines' && <Btn variant="secondary" onClick={onEdit}>Edit Allocations</Btn>}
+        </div>
       </div>
+      {budgetTab==='monthly' && <BudgetByMonth state={state} />}
+      {budgetTab==='lines' && <>
       {cats.map(cat => {
         const budg = state.budget[cat] || 0;
         const paid = sumExp(state.expenses, cat, 'Paid');
@@ -61,6 +72,7 @@ export function BudgetLines({ state, onEdit }) {
           </Card>
         );
       })}
+    </>}
     </div>
   );
 }

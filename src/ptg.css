@@ -33,3 +33,14 @@
 .ptg-pct { font-family: var(--mono); font-size: 11px; color: var(--text3); }
 .ptg-pct.close { color: var(--gold); font-weight: 500; }
 .ptg-pct.hit { color: var(--green2); font-weight: 500; }
+
+/* Per-week goal editing */
+.ptg-goal-display {
+  display: inline-block; font-family: var(--mono); font-size: 12px;
+  color: var(--text3); cursor: pointer; padding: 4px 7px;
+  border: 1px dashed var(--border); border-radius: 3px;
+  min-width: 46px; text-align: right; transition: all .15s;
+}
+.ptg-goal-display:hover { border-color: var(--navy); color: var(--text); background: var(--surface); }
+.ptg-goal-display.small { font-size: 10px; padding: 2px 5px; border-width: 1px; }
+.ptg-goal-input { border-color: var(--navy) !important; background: #f0f4f8 !important; }
